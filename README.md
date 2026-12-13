@@ -38,3 +38,5 @@ Copies `game/` + `screenshots/` to the output directory and writes `dossier.json
 with the vendored make.fun library (`vendor/makefun-game.ts`, unchanged).
 
 Pure ASCII, no external assets, no network. Built for make.fun.
+
+Bounty: https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890
