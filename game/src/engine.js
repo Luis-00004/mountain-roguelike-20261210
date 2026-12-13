@@ -343,9 +343,9 @@ export function act(game, action) {
   }
   if (tile === 'o') {
     region.grid[ny][nx] = '.';
-    game.o2 = Math.min(game.o2Max, game.o2 + 50);
+    game.o2 = Math.min(game.o2Max, game.o2 + 55);
     game.stats.bottles++;
-    say(game, 'O2 cache: +50 oxygen. Bottles are scarce — spend them like luck.');
+    say(game, 'O2 cache: +55 oxygen. Bottles are scarce — spend them like luck.');
   }
   if (tile === '⌂') say(game, 'Camp (⌂). Press H to shelter and refill O2 and shelter.');
   if (region.objective && nx === region.objective.x && ny === region.objective.y && game.phase === 'climb') {
