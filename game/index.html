@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Mountain Calls: The ASCII Roguelike</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #0a0f1c; color: #e8eefc;
+    font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+  #wrap { width: 1280px; max-width: 100vw; margin: 0 auto; padding: 10px 14px 6px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: 1px; color: #ffd75e; }
+  h1 .sub { color: #9fd8ff; font-size: 19px; }
+  #seedline { font-size: 17px; color: #c9d6f2; white-space: nowrap; }
+  #seedline b { color: #ffd75e; }
+  main { display: flex; gap: 14px; margin-top: 6px; }
+  #left { flex: 0 0 565px; }
+  #mapbox { position: relative; background: #0d1526; border: 3px solid #35507e; border-radius: 10px; padding: 8px 10px; }
+  #map { margin: 0; font-size: 25px; line-height: 1.06; letter-spacing: 2px; font-weight: 700; }
+  .t-wall { color: #5b74a3; } .t-floor { color: #33456b; } .t-snow { color: #b9d4f5; }
+  .t-rock { color: #8a97ad; } .t-pine { color: #3fae6a; } .t-exit { color: #ffd75e; }
+  .t-gate { color: #7ee7ff; } .t-gear { color: #ffb340; } .t-o2 { color: #4de3c2; }
+  .t-camp { color: #ff9d5c; } .t-beast { color: #ff5c5c; } .t-obj { color: #ffe95e; }
+  .t-aval { color: #e8eefc; background: #4a2c5a; }
+  .t-player { color: #0a0f1c; background: #ffd75e; border-radius: 3px; }
+  #legend { font-size: 14.5px; line-height: 1.4; color: #c9d6f2; margin-top: 7px; }
+  #legend b { color: #ffd75e; }
+  #right { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .panel { background: #101a30; border: 2px solid #35507e; border-radius: 10px; padding: 6px 12px; }
+  .panel h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: 2px; color: #9fd8ff; }
+  #regionline { font-size: 23px; font-weight: 700; color: #fff; }
+  #regionline .alt { color: #9fd8ff; font-size: 19px; }
+  #quest { font-size: 18px; line-height: 1.3; }
+  #quest b { color: #ffe95e; }
+  #clue { font-size: 15.5px; line-height: 1.35; color: #d7e3fa; }
+  #gear { font-size: 16px; line-height: 1.4; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+  .have { color: #4de3c2; font-weight: 700; } .lack { color: #7c8db0; }
+  .bar-row { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; margin-top: 3px; }
+  .bar { flex: 1; height: 19px; background: #1c2947; border: 2px solid #35507e; border-radius: 6px; overflow: hidden; }
+  .bar > div { height: 100%; }
+  #o2fill { background: linear-gradient(90deg, #1fbfa5, #4de3c2); }
+  #hpfill { background: linear-gradient(90deg, #d64545, #ff8a5c); }
+  #forecast { display: flex; gap: 5px; margin-top: 4px; }
+  .fc { flex: 1; text-align: center; border: 2px solid #35507e; border-radius: 7px; padding: 4px 0 3px; font-size: 13.5px; line-height: 1.25; }
+  .fc .ic { font-size: 18px; display: block; }
+  .fc.now { border-color: #ffd75e; background: #26355c; }
+  .fc-CLEAR { color: #ffe95e; } .fc-WIND { color: #9fd8ff; }
+  .fc-STORM { color: #ff8a5c; } .fc-WHITEOUT { color: #ffffff; }
+  #windowline { font-size: 17.5px; font-weight: 700; margin-top: 6px; }
+  .open { color: #4de3c2; } .shut { color: #ff8a5c; }
+  #log { font-size: 15px; line-height: 1.35; min-height: 42px; }
+  #log div:last-child { color: #ffd75e; font-weight: 700; }
+  #help { font-size: 14.5px; line-height: 1.45; color: #c9d6f2; }
+  #help b { color: #fff; background: #26355c; border: 1px solid #35507e; border-radius: 4px; padding: 0 5px; }
+  footer { display: flex; justify-content: space-between; font-size: 14.5px; color: #8fa3c8; padding: 6px 2px 2px; }
+  #overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(6,10,20,.78); border-radius: 10px; padding: 18px; }
+  #overlay.show { display: flex; }
+  #card { background: #101a30; border: 3px solid #ffd75e; border-radius: 12px; padding: 16px 20px; max-width: 560px; }
+  #card h2 { margin: 0 0 8px; font-size: 26px; color: #ffd75e; letter-spacing: 1px; }
+  #card p { font-size: 18.5px; line-height: 1.45; margin: 6px 0; }
+  #card .choices { font-size: 19px; line-height: 1.65; margin-top: 10px; }
+  #card .choices b { color: #4de3c2; }
+  #card .warn { color: #ff8a5c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>WHEN THE MOUNTAIN CALLS <span class="sub">— the ASCII roguelike</span></h1>
+    <div id="seedline"></div>
+  </header>
+  <main>
+    <section id="left">
+      <div id="mapbox">
+        <pre id="map" aria-label="ASCII map of the mountain pass"></pre>
+        <div id="overlay"><div id="card"></div></div>
+      </div>
+      <div id="legend"></div>
+      <div class="panel" id="help" style="margin-top:8px"></div>
+    </section>
+    <section id="right">
+      <div class="panel"><div id="regionline"></div></div>
+      <div class="panel"><h2>QUEST + TRUE CLUE</h2><div id="quest"></div><div id="clue"></div></div>
+      <div class="panel"><h2>GEAR — FOUND GEAR OPENS THE DANGER AHEAD</h2><div id="gear"></div></div>
+      <div class="panel">
+        <div class="bar-row"><span>O2&nbsp;</span><div class="bar"><div id="o2fill"></div></div><span id="o2num"></span></div>
+        <div class="bar-row"><span>HP&nbsp;</span><div class="bar"><div id="hpfill"></div></div><span id="hpnum"></span></div>
+        <h2 style="margin-top:8px">FORECAST — THIS REGION, NEXT 8 TURNS</h2>
+        <div id="forecast"></div>
+        <div id="windowline"></div>
+      </div>
+      <div class="panel"><h2>LOG</h2><div id="log"></div></div>
+    </section>
+  </main>
+  <footer>
+    <span>Credits: one @, nine regions, pure ASCII — all ASCII, no external assets, no network.</span>
+    <span>Weather window + oxygen push-your-luck</span>
+  </footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
